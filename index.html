@@ -49,6 +49,7 @@
       line-height: 1.65;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
+      overflow-x: clip;
     }
 
     /* ==========================================
@@ -57,16 +58,13 @@
     .site-header {
       background: var(--bg-card);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 20;
       box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
     }
 
     .header-inner {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 12px 18px;
+      padding: 14px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -95,7 +93,7 @@
     }
 
     .formula-sub {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
       font-size: 13px;
       color: var(--text-muted);
     }
@@ -114,8 +112,9 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 7px 12px;
+      padding: 6px 12px;
       font-size: 13px;
+      white-space: nowrap;
     }
 
     .stat-pill strong {
@@ -204,7 +203,7 @@
     .sliders-grid {
       margin-top: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 14px;
     }
 
@@ -213,29 +212,34 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 14px 16px;
+      min-width: 0;
     }
 
     .slider-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px 10px;
       font-size: 14px;
       font-weight: 700;
       margin-bottom: 8px;
     }
 
+    .slider-header label {
+      min-width: 0;
+    }
+
     .slider-val {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 6px;
       background: #ffffff;
       border: 1px solid var(--border);
-      white-space: nowrap;
+      max-width: 100%;
     }
 
-    /* タブレットで指操作しやすいスライダー */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -245,6 +249,7 @@
       cursor: pointer;
       touch-action: pan-x;
       margin: 2px 0;
+      display: block;
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
@@ -298,7 +303,7 @@
       gap: 18px;
     }
 
-    @media (min-width: 900px) {
+    @media (min-width: 960px) {
       .graphs-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -313,6 +318,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
     }
 
     .graph-head {
@@ -358,7 +364,7 @@
 
     .canvas-wrap {
       width: 100%;
-      height: 340px;
+      height: 350px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: #ffffff;
@@ -370,7 +376,7 @@
 
     @media (max-width: 640px) {
       .canvas-wrap {
-        height: 300px;
+        height: 310px;
       }
     }
 
@@ -684,23 +690,20 @@
        物理モデル：y(x, t) = A * sin(2π * (t / T - x / λ))
        ========================================================================= */
 
-    // アプリケーション状態
     const state = {
-      A: 1.0,          // 振幅 [m]
-      T: 2.0,          // 周期 [s]
-      lambda: 4.0,     // 波長 [m]
-      xObs: 2.0,       // 注目する観測位置 [m]
-      t: 0.0,          // 経過時間 [s]
-      isPlaying: true, // 再生中フラグ
+      A: 1.0,
+      T: 2.0,
+      lambda: 4.0,
+      xObs: 2.0,
+      t: 0.0,
+      isPlaying: true,
       isDraggingX: false
     };
 
-    // 表示レンジ定数
-    const X_MAX = 10.0;        // y-x グラフの横軸最大位置 [m]
-    const Y_SCALE = 2.2;       // 縦軸スケール [m]（上下に -2.2 〜 +2.2 m 表示）
-    const T_WINDOW = 6.0;      // y-t グラフに表示する時間幅 [s]
+    const X_MAX = 10.0;
+    const Y_SCALE = 2.2;
+    const T_WINDOW = 6.0;
 
-    // DOM要素参照
     const yxCanvas = document.getElementById('yxCanvas');
     const ytCanvas = document.getElementById('ytCanvas');
     const yxCtx = yxCanvas.getContext('2d');
@@ -716,7 +719,6 @@
     const stepPeriodBtn = document.getElementById('stepPeriodBtn');
     const resetBtn = document.getElementById('resetBtn');
 
-    // 物理量計算
     function getFrequency() {
       return 1.0 / state.T;
     }
@@ -725,21 +727,15 @@
       return state.lambda / state.T;
     }
 
-    /**
-     * 進行波の変位 y(x, t)
-     * y(x, t) = A * sin(2π * (t/T - x/λ))
-     */
     function calcY(x, t) {
       return state.A * Math.sin(2 * Math.PI * (t / state.T - x / state.lambda));
     }
 
-    // 符号付きフォーマット（+0.00 / -0.50）
     function fmtSigned(val) {
       const rounded = Math.abs(val) < 0.005 ? 0 : val;
       return `${rounded >= 0 ? '+' : ''}${rounded.toFixed(2)}`;
     }
 
-    // 縦軸・横軸の軸線・矢印・正負向きラベルを描画する共通ヘルパー
     function drawAxesFrame(ctx, options) {
       const {
         padLeft,
@@ -758,31 +754,32 @@
 
       ctx.save();
 
-      // 縦軸（y軸：下から上へ描画し、上端に矢印）
+      // 縦軸
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(padLeft, padTop + plotH + 4);
-      ctx.lineTo(padLeft, padTop - 10);
+      ctx.lineTo(padLeft, padTop - 8);
       ctx.stroke();
 
       ctx.fillStyle = '#334155';
       ctx.beginPath();
-      ctx.moveTo(padLeft, padTop - 16);
-      ctx.lineTo(padLeft - 4.5, padTop - 7);
-      ctx.lineTo(padLeft + 4.5, padTop - 7);
+      ctx.moveTo(padLeft, padTop - 14);
+      ctx.lineTo(padLeft - 4.5, padTop - 5);
+      ctx.lineTo(padLeft + 4.5, padTop - 5);
       ctx.closePath();
       ctx.fill();
 
-      // 縦軸タイトル＆正負向きラベル
+      // 縦軸タイトル（左上）
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#0f172a';
-      ctx.fillText(yAxisTitle, 6, padTop - 18);
+      ctx.fillText(yAxisTitle, 6, 14);
 
+      // 正負向きラベル
       ctx.font = 'bold 10px sans-serif';
       ctx.fillStyle = '#059669';
-      ctx.fillText(yPosLabel, 6, padTop - 3);
+      ctx.fillText(yPosLabel, 6, padTop - 4);
 
       ctx.fillStyle = '#e11d48';
       ctx.fillText(yNegLabel, 6, padTop + plotH + 14);
@@ -791,32 +788,31 @@
       ctx.textAlign = 'right';
       ctx.fillText(yZeroLabel, padLeft - 6, centerY + 3);
 
-      // 横軸（x軸 または t軸：左から右へ描画し、右端に矢印）
+      // 横軸
       ctx.strokeStyle = xAxisColor;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.moveTo(padLeft - 4, centerY);
-      ctx.lineTo(padLeft + plotW + 10, centerY);
+      ctx.lineTo(padLeft + plotW + 8, centerY);
       ctx.stroke();
 
       ctx.fillStyle = xAxisColor;
       ctx.beginPath();
-      ctx.moveTo(padLeft + plotW + 16, centerY);
-      ctx.lineTo(padLeft + plotW + 7, centerY - 4.5);
-      ctx.lineTo(padLeft + plotW + 7, centerY + 4.5);
+      ctx.moveTo(padLeft + plotW + 14, centerY);
+      ctx.lineTo(padLeft + plotW + 5, centerY - 4.5);
+      ctx.lineTo(padLeft + plotW + 5, centerY + 4.5);
       ctx.closePath();
       ctx.fill();
 
-      // 横軸タイトル（グラフ下部右寄り）＆正の向き表示
+      // 横軸タイトル（右下に収める）
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = xAxisColor;
-      ctx.fillText(`${xAxisTitle}（${xPosLabel}）`, padLeft + plotW + 10, padTop + plotH + 31);
+      ctx.fillText(`${xAxisTitle}（${xPosLabel}）`, padLeft + plotW + 14, padTop + plotH + 34);
 
       ctx.restore();
     }
 
-    // 高DPI対応Canvasリサイズ
     function resizeCanvases() {
       const dpr = window.devicePixelRatio || 1;
 
@@ -833,7 +829,6 @@
       });
     }
 
-    // 矢印描画ヘルパー
     function drawArrow(ctx, x1, y1, x2, y2, color, lineWidth = 2, doubleHead = false, headLen = 7) {
       ctx.save();
       ctx.strokeStyle = color;
@@ -867,7 +862,7 @@
     }
 
     /* =========================================================================
-       y-x グラフ描画（横軸 x [m]、縦軸 y [m]、ある時刻 t の波形）
+       y-x グラフ描画
        ========================================================================= */
     function drawYxGraph() {
       const rect = yxCanvas.parentElement.getBoundingClientRect();
@@ -878,9 +873,9 @@
       ctx.clearRect(0, 0, width, height);
 
       const padLeft = 56;
-      const padRight = 26;
-      const padTop = 44;
-      const padBottom = 38;
+      const padRight = 24;
+      const padTop = 52;
+      const padBottom = 42;
       const plotW = Math.max(60, width - padLeft - padRight);
       const plotH = Math.max(60, height - padTop - padBottom);
       const centerY = padTop + plotH / 2;
@@ -907,7 +902,7 @@
         ctx.stroke();
       }
 
-      // つり合い線（y = 0）
+      // つり合い線
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
@@ -919,9 +914,7 @@
 
       drawAxesFrame(ctx, {
         padLeft,
-        padRight,
         padTop,
-        padBottom,
         plotW,
         plotH,
         centerY,
@@ -934,7 +927,7 @@
         xAxisColor: '#1d4ed8'
       });
 
-      // 縦軸目盛り（+A, -A）と横軸目盛り（0, 2, 4, 6, 8, 10 m）
+      // 目盛り
       ctx.fillStyle = '#475569';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
@@ -943,10 +936,10 @@
 
       ctx.textAlign = 'center';
       for (let x = 0; x <= X_MAX; x += 2) {
-        ctx.fillText(`${x}m`, toPxX(x), padTop + plotH + 16);
+        ctx.fillText(`${x}m`, toPxX(x), padTop + plotH + 17);
       }
 
-      // 波の進行方向インジケータ（+x 方向へ進行）
+      // 波の進行方向インジケータ
       const dirY = padTop + plotH - 12;
       drawArrow(ctx, padLeft + plotW - 76, dirY, padLeft + plotW - 8, dirY, '#0284c7', 1.8, false, 6);
       ctx.fillStyle = '#0369a1';
@@ -954,7 +947,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('波の進行 (+x)', padLeft + plotW - 42, dirY - 5);
 
-      // 振幅 A の表示線
+      // 振幅 A 表示
       const ampPx = toPxY(state.A);
       const ampLineX = padLeft + 18;
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
@@ -966,15 +959,16 @@
       ctx.setLineDash([]);
       drawArrow(ctx, ampLineX, centerY, ampLineX, ampPx, '#d97706', 2, true, 6);
       ctx.fillStyle = '#b45309';
+      ctx.font = 'bold 10.5px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(`A=${state.A.toFixed(2)}m`, ampLineX + 6, (centerY + ampPx) / 2 + 4);
 
-      // 波長 λ のマーカー（原点 x = 0 〜 x = λ）
+      // 波長 λ マーカー（原点 x = 0 〜 x = λ）
       const xOrigin = 0;
       const xLambdaEnd = Math.min(state.lambda, X_MAX);
       const pxOrigin = toPxX(xOrigin);
       const pxLambdaEnd = toPxX(xLambdaEnd);
-      const lambdaDimY = Math.max(14, padTop - 22);
+      const lambdaDimY = padTop - 22;
 
       if (pxLambdaEnd > pxOrigin) {
         ctx.fillStyle = 'rgba(37, 99, 235, 0.06)';
@@ -999,11 +993,11 @@
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
         const suffix = state.lambda > X_MAX ? `（表示上限${X_MAX}m）` : '';
-        ctx.fillText(
-          `λ = ${state.lambda.toFixed(2)} m${suffix}`,
-          (pxOrigin + pxLambdaEnd) / 2,
-          lambdaDimY - 4
+        const labelX = Math.max(
+          padLeft + 52,
+          Math.min(padLeft + plotW - 52, (pxOrigin + pxLambdaEnd) / 2)
         );
+        ctx.fillText(`λ = ${state.lambda.toFixed(2)} m${suffix}`, labelX, lambdaDimY - 5);
       }
 
       ctx.fillStyle = '#1e3a8a';
@@ -1011,7 +1005,7 @@
       ctx.textAlign = 'left';
       ctx.fillText('x=0（原点）', pxOrigin + 4, padTop + plotH - 4);
 
-      // 波の曲線 y(x, t)
+      // 波の曲線
       ctx.strokeStyle = '#2563eb';
       ctx.lineWidth = 2.8;
       ctx.beginPath();
@@ -1026,7 +1020,7 @@
       }
       ctx.stroke();
 
-      // 注目観測位置 x_obs の媒質点と変位 y(x_obs, t)
+      // 注目観測位置 x_obs の媒質点
       const obsPx = toPxX(state.xObs);
       const obsYVal = calcY(state.xObs, state.t);
       const obsPy = toPxY(obsYVal);
@@ -1043,7 +1037,6 @@
         drawArrow(ctx, obsPx, centerY, obsPx, obsPy, '#e11d48', 2.4, false, 6);
       }
 
-      // 指でも見やすい大きめのドット
       ctx.fillStyle = '#e11d48';
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.2;
@@ -1054,18 +1047,20 @@
 
       ctx.fillStyle = '#be123c';
       ctx.font = 'bold 11px sans-serif';
-      ctx.textAlign = obsPx > padLeft + plotW - 95 ? 'right' : 'left';
+      const nearRight = obsPx > padLeft + plotW - 110;
+      ctx.textAlign = nearRight ? 'right' : 'left';
+      const textY = Math.max(padTop + 12, Math.min(padTop + plotH - 18, obsPy - 9));
       ctx.fillText(
         `x_obs=${state.xObs.toFixed(1)}m (y=${fmtSigned(obsYVal)})`,
-        obsPx + (obsPx > padLeft + plotW - 95 ? -11 : 11),
-        obsPy - 9
+        obsPx + (nearRight ? -11 : 11),
+        textY
       );
 
       ctx.restore();
     }
 
     /* =========================================================================
-       y-t グラフ描画（横軸 t [s]、縦軸 y [m]、位置 x_obs での単振動履歴）
+       y-t グラフ描画
        ========================================================================= */
     function drawYtGraph() {
       const rect = ytCanvas.parentElement.getBoundingClientRect();
@@ -1076,9 +1071,9 @@
       ctx.clearRect(0, 0, width, height);
 
       const padLeft = 56;
-      const padRight = 26;
-      const padTop = 44;
-      const padBottom = 38;
+      const padRight = 24;
+      const padTop = 52;
+      const padBottom = 42;
       const plotW = Math.max(60, width - padLeft - padRight);
       const plotH = Math.max(60, height - padTop - padBottom);
       const centerY = padTop + plotH / 2;
@@ -1110,7 +1105,7 @@
         ctx.stroke();
       }
 
-      // つり合い線（y = 0）
+      // つり合い線
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
@@ -1122,9 +1117,7 @@
 
       drawAxesFrame(ctx, {
         padLeft,
-        padRight,
         padTop,
-        padBottom,
         plotW,
         plotH,
         centerY,
@@ -1137,7 +1130,7 @@
         xAxisColor: '#6b21a8'
       });
 
-      // 縦軸目盛り（+A, -A）と横軸時間目盛り（秒）
+      // 目盛り
       ctx.fillStyle = '#475569';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
@@ -1146,10 +1139,10 @@
 
       ctx.textAlign = 'center';
       for (let sec = firstSec; sec <= tEnd; sec++) {
-        ctx.fillText(`${sec}s`, toPxT(sec), padTop + plotH + 16);
+        ctx.fillText(`${sec}s`, toPxT(sec), padTop + plotH + 17);
       }
 
-      // 振幅 A の破線
+      // 振幅 A 破線
       const ampPx = toPxY(state.A);
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
       ctx.setLineDash([3, 3]);
@@ -1159,10 +1152,10 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 周期 T のマーカー（原点 t = 0 〜 t = T を固定基準として表示）
+      // 周期 T マーカー（原点 t = 0 〜 t = T を固定基準表示）
       const tPeriodEnd = FIXED_PERIOD_START + state.T;
       const rawP1 = toPxT(FIXED_PERIOD_START);
-      const periodLineY = Math.max(14, padTop - 22);
+      const periodLineY = padTop - 22;
 
       ctx.save();
       ctx.beginPath();
@@ -1193,17 +1186,13 @@
       drawArrow(ctx, fixedP1, periodLineY, fixedP2, periodLineY, '#7e22ce', 2, true, 6);
 
       const fixedLabelX = Math.max(
-        padLeft + 54,
-        Math.min(padLeft + plotW - 54, (fixedP1 + fixedP2) / 2)
+        padLeft + 52,
+        Math.min(padLeft + plotW - 52, (fixedP1 + fixedP2) / 2)
       );
       ctx.fillStyle = '#6b21a8';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(
-        `T = ${state.T.toFixed(2)} s`,
-        fixedLabelX,
-        periodLineY - 4
-      );
+      ctx.fillText(`T = ${state.T.toFixed(2)} s`, fixedLabelX, periodLineY - 5);
 
       if (rawP1 >= padLeft && rawP1 <= padLeft + plotW) {
         ctx.fillStyle = '#581c87';
@@ -1235,7 +1224,7 @@
         ctx.stroke();
       }
 
-      // 現在時刻 t の媒質ドットと変位矢印
+      // 現在時刻 t の媒質ドット
       const curPx = toPxT(state.t);
       const curYVal = calcY(state.xObs, state.t);
       const curPy = toPxY(curYVal);
@@ -1263,11 +1252,13 @@
 
         ctx.fillStyle = '#be123c';
         ctx.font = 'bold 11px sans-serif';
-        ctx.textAlign = curPx > padLeft + plotW - 95 ? 'right' : 'left';
+        const nearRight = curPx > padLeft + plotW - 110;
+        ctx.textAlign = nearRight ? 'right' : 'left';
+        const textY = Math.max(padTop + 12, Math.min(padTop + plotH - 18, curPy - 9));
         ctx.fillText(
           `t=${state.t.toFixed(2)}s (y=${fmtSigned(curYVal)})`,
-          curPx + (curPx > padLeft + plotW - 95 ? -11 : 11),
-          curPy - 9
+          curPx + (nearRight ? -11 : 11),
+          textY
         );
       }
 
@@ -1304,7 +1295,7 @@
     }
 
     /* =========================================================================
-       イベントリスナー（Pointer Events でマウス＆タッチ両対応）
+       イベントリスナー
        ========================================================================= */
     ampSlider.addEventListener('input', (e) => {
       state.A = parseFloat(e.target.value);
@@ -1350,7 +1341,7 @@
     function setXObsFromClientX(clientX) {
       const rect = yxCanvas.getBoundingClientRect();
       const padLeft = 56;
-      const padRight = 26;
+      const padRight = 24;
       const plotW = Math.max(60, rect.width - padLeft - padRight);
       const ratio = (clientX - rect.left - padLeft) / plotW;
       const clampedX = Math.max(0, Math.min(X_MAX, ratio * X_MAX));
