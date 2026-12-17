@@ -139,22 +139,27 @@
     }
 
     /* ==========================================
-       3. コントロールバー＆スライダー（タッチ最適化）
+       3. コントロールバー＆スライダー（一列横並び・タッチ最適化）
        ========================================== */
-    .controls-top {
+    .control-strip {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: stretch;
       gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      scrollbar-width: thin;
     }
 
-    .btn-group {
+    .btn-group-row {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     button.btn {
@@ -162,13 +167,15 @@
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       min-height: 46px;
-      padding: 10px 16px;
+      padding: 10px 14px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       touch-action: manipulation;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: background-color 0.15s ease, transform 0.08s ease;
     }
 
@@ -200,60 +207,59 @@
       background: #f3e8ff;
     }
 
-    .sliders-grid {
-      margin-top: 16px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-    }
-
     .slider-box {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
-      min-width: 0;
+      padding: 10px 14px;
+      min-width: 225px;
+      flex: 1 0 225px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .slider-header {
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 6px 10px;
-      font-size: 14px;
+      gap: 6px;
+      font-size: 13px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
 
     .slider-header label {
-      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .slider-val {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 6px;
       background: #ffffff;
       border: 1px solid var(--border);
-      max-width: 100%;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 36px;
+      height: 32px;
       background: transparent;
       cursor: pointer;
       touch-action: pan-x;
-      margin: 2px 0;
+      margin: 0;
       display: block;
     }
 
     input[type="range"]::-webkit-slider-runnable-track {
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
       background: #cbd5e1;
     }
@@ -261,24 +267,24 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--blue);
       border: 3px solid #ffffff;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
-      margin-top: -9px;
+      margin-top: -8.5px;
     }
 
     input[type="range"]::-moz-range-track {
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
       background: #cbd5e1;
     }
 
     input[type="range"]::-moz-range-thumb {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       background: var(--blue);
       border: 3px solid #ffffff;
@@ -286,12 +292,25 @@
     }
 
     .slider-sub {
-      font-size: 12px;
+      font-size: 11px;
       color: var(--text-light);
       display: flex;
       justify-content: space-between;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .control-footer-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      margin-top: 2px;
+      font-size: 12.5px;
+      color: var(--text-muted);
     }
 
     /* ==========================================
@@ -527,76 +546,7 @@
   </header>
 
   <main class="container">
-    <!-- 操作パネル：再生制御＆物理パラメータスライダー -->
-    <section class="card" aria-label="シミュレーション操作パネル">
-      <div class="controls-top">
-        <div class="btn-group">
-          <button id="playPauseBtn" class="btn btn-primary" type="button">一時停止</button>
-          <button id="stepBtn" class="btn btn-purple" type="button">1ステップ進め (+0.05 s)</button>
-          <button id="stepPeriodBtn" class="btn" type="button">+1周期 (Δt = T)</button>
-          <button id="resetBtn" class="btn" type="button">リセット (t = 0)</button>
-        </div>
-        <div class="mono" style="font-size: 13px; color: var(--text-muted);">
-          注目位置 x<sub>0</sub> の現在変位：<strong id="syncReadout" style="color: var(--rose);">y(x₀, t) = +0.00 m</strong>
-        </div>
-      </div>
-
-      <div class="sliders-grid">
-        <!-- 振幅 A -->
-        <div class="slider-box">
-          <div class="slider-header">
-            <label for="ampSlider">振幅 A [m]（最大変位）</label>
-            <span id="ampVal" class="slider-val mono" style="color: var(--amber);">1.00 m</span>
-          </div>
-          <input id="ampSlider" type="range" min="0.2" max="1.8" step="0.05" value="1.0" />
-          <div class="slider-sub mono">
-            <span>0.20 m</span>
-            <span>1.80 m</span>
-          </div>
-        </div>
-
-        <!-- 周期 T -->
-        <div class="slider-box">
-          <div class="slider-header">
-            <label for="periodSlider">周期 T [s]（1往復の時間）</label>
-            <span id="periodVal" class="slider-val mono" style="color: var(--purple);">T = 2.00 s（f = 0.50 Hz）</span>
-          </div>
-          <input id="periodSlider" type="range" min="0.5" max="4.0" step="0.05" value="2.0" />
-          <div class="slider-sub mono">
-            <span>f = 1/T 連動</span>
-            <span>原点 t=0 から t=T で表示</span>
-          </div>
-        </div>
-
-        <!-- 波長 λ -->
-        <div class="slider-box">
-          <div class="slider-header">
-            <label for="lambdaSlider">波長 λ [m]（1波の長さ）</label>
-            <span id="lambdaVal" class="slider-val mono" style="color: var(--blue);">λ = 4.00 m（v = 2.00 m/s）</span>
-          </div>
-          <input id="lambdaSlider" type="range" min="1.5" max="8.0" step="0.1" value="4.0" />
-          <div class="slider-sub mono">
-            <span>原点 x=0 から x=λ で表示</span>
-            <span>1.50–8.00 m</span>
-          </div>
-        </div>
-
-        <!-- 注目位置 x₀ -->
-        <div class="slider-box">
-          <div class="slider-header">
-            <label for="xObsSlider">注目位置 x<sub>0</sub> [m]</label>
-            <span id="xObsVal" class="slider-val mono" style="color: var(--rose);">2.00 m</span>
-          </div>
-          <input id="xObsSlider" type="range" min="0" max="10" step="0.1" value="2.0" />
-          <div class="slider-sub mono">
-            <span>y-x グラフを指でなぞって変更可</span>
-            <span>0.0–10.0 m</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2つのグラフの並列比較（左：y-x グラフ／右：y-t グラフ） -->
+    <!-- 1. 2つのグラフの並列比較（左：y-x グラフ／右：y-t グラフ） -->
     <section class="graphs-grid" aria-label="y-xグラフとy-tグラフの比較">
       <!-- 左：y-x グラフ（ある瞬間の波の形・空間分布） -->
       <article class="graph-card">
@@ -639,7 +589,77 @@
       </article>
     </section>
 
-    <!-- 解説・物理量の定義・よくある誤解 -->
+    <!-- 2. コントロールパネル：グラフの下に一列横並びで配置 -->
+    <section class="card" aria-label="コントロールパネル">
+      <div class="control-strip">
+        <!-- 再生・ステップ操作ボタン群（一列） -->
+        <div class="btn-group-row">
+          <button id="playPauseBtn" class="btn btn-primary" type="button">一時停止</button>
+          <button id="stepBtn" class="btn btn-purple" type="button">+0.05 s</button>
+          <button id="stepPeriodBtn" class="btn" type="button">+1周期</button>
+          <button id="resetBtn" class="btn" type="button">リセット</button>
+        </div>
+
+        <!-- 振幅 A -->
+        <div class="slider-box">
+          <div class="slider-header">
+            <label for="ampSlider">振幅 A [m]</label>
+            <span id="ampVal" class="slider-val mono" style="color: var(--amber);">1.00 m</span>
+          </div>
+          <input id="ampSlider" type="range" min="0.2" max="1.8" step="0.05" value="1.0" />
+          <div class="slider-sub mono">
+            <span>0.20 m</span>
+            <span>1.80 m</span>
+          </div>
+        </div>
+
+        <!-- 周期 T -->
+        <div class="slider-box">
+          <div class="slider-header">
+            <label for="periodSlider">周期 T [s]</label>
+            <span id="periodVal" class="slider-val mono" style="color: var(--purple);">T=2.00s (f=0.50Hz)</span>
+          </div>
+          <input id="periodSlider" type="range" min="0.5" max="4.0" step="0.05" value="2.0" />
+          <div class="slider-sub mono">
+            <span>f = 1/T</span>
+            <span>t=0〜T 基準</span>
+          </div>
+        </div>
+
+        <!-- 波長 λ -->
+        <div class="slider-box">
+          <div class="slider-header">
+            <label for="lambdaSlider">波長 λ [m]</label>
+            <span id="lambdaVal" class="slider-val mono" style="color: var(--blue);">λ=4.00m (v=2.00m/s)</span>
+          </div>
+          <input id="lambdaSlider" type="range" min="1.5" max="8.0" step="0.1" value="4.0" />
+          <div class="slider-sub mono">
+            <span>x=0〜λ 基準</span>
+            <span>1.5–8.0 m</span>
+          </div>
+        </div>
+
+        <!-- 注目位置 x₀ -->
+        <div class="slider-box">
+          <div class="slider-header">
+            <label for="xObsSlider">注目位置 x<sub>0</sub> [m]</label>
+            <span id="xObsVal" class="slider-val mono" style="color: var(--rose);">2.00 m</span>
+          </div>
+          <input id="xObsSlider" type="range" min="0" max="10" step="0.1" value="2.0" />
+          <div class="slider-sub mono">
+            <span>グラフ指操作可</span>
+            <span>0.0–10.0 m</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-footer-note">
+        <span>※ 横に収まらない場合はコントロールバーを左右にスワイプして操作できます。</span>
+        <span class="mono">注目位置 x<sub>0</sub> の現在変位：<strong id="syncReadout" style="color: var(--rose);">y(x₀, t) = +0.00 m</strong></span>
+      </div>
+    </section>
+
+    <!-- 3. 解説・物理量の定義・よくある誤解 -->
     <section class="card" aria-label="y-xグラフとy-tグラフの比較解説">
       <h2 class="section-heading">y–x グラフと y–t グラフの軸の意味・物理量の定義・誤解しやすい点</h2>
       <p class="section-lead">
@@ -754,7 +774,6 @@
 
       ctx.save();
 
-      // 縦軸
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -770,13 +789,11 @@
       ctx.closePath();
       ctx.fill();
 
-      // 縦軸タイトル（左上）
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#0f172a';
       ctx.fillText(yAxisTitle, 6, 14);
 
-      // 正負向きラベル
       ctx.font = 'bold 10px sans-serif';
       ctx.fillStyle = '#059669';
       ctx.fillText(yPosLabel, 6, padTop - 4);
@@ -788,7 +805,6 @@
       ctx.textAlign = 'right';
       ctx.fillText(yZeroLabel, padLeft - 6, centerY + 3);
 
-      // 横軸
       ctx.strokeStyle = xAxisColor;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
@@ -804,7 +820,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // 横軸タイトル（右下に収める）
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = xAxisColor;
@@ -861,9 +876,6 @@
       ctx.restore();
     }
 
-    /* =========================================================================
-       y-x グラフ描画
-       ========================================================================= */
     function drawYxGraph() {
       const rect = yxCanvas.parentElement.getBoundingClientRect();
       const width = rect.width;
@@ -883,7 +895,6 @@
       const toPxX = (x) => padLeft + (x / X_MAX) * plotW;
       const toPxY = (y) => centerY - (y / Y_SCALE) * (plotH / 2);
 
-      // グリッド線
       ctx.save();
       ctx.strokeStyle = '#f1f5f9';
       ctx.lineWidth = 1;
@@ -902,7 +913,6 @@
         ctx.stroke();
       }
 
-      // つり合い線
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
@@ -927,7 +937,6 @@
         xAxisColor: '#1d4ed8'
       });
 
-      // 目盛り
       ctx.fillStyle = '#475569';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
@@ -939,7 +948,6 @@
         ctx.fillText(`${x}m`, toPxX(x), padTop + plotH + 17);
       }
 
-      // 波の進行方向インジケータ
       const dirY = padTop + plotH - 12;
       drawArrow(ctx, padLeft + plotW - 76, dirY, padLeft + plotW - 8, dirY, '#0284c7', 1.8, false, 6);
       ctx.fillStyle = '#0369a1';
@@ -947,7 +955,6 @@
       ctx.textAlign = 'center';
       ctx.fillText('波の進行 (+x)', padLeft + plotW - 42, dirY - 5);
 
-      // 振幅 A 表示
       const ampPx = toPxY(state.A);
       const ampLineX = padLeft + 18;
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
@@ -963,7 +970,6 @@
       ctx.textAlign = 'left';
       ctx.fillText(`A=${state.A.toFixed(2)}m`, ampLineX + 6, (centerY + ampPx) / 2 + 4);
 
-      // 波長 λ マーカー（原点 x = 0 〜 x = λ）
       const xOrigin = 0;
       const xLambdaEnd = Math.min(state.lambda, X_MAX);
       const pxOrigin = toPxX(xOrigin);
@@ -1005,7 +1011,6 @@
       ctx.textAlign = 'left';
       ctx.fillText('x=0（原点）', pxOrigin + 4, padTop + plotH - 4);
 
-      // 波の曲線
       ctx.strokeStyle = '#2563eb';
       ctx.lineWidth = 2.8;
       ctx.beginPath();
@@ -1020,7 +1025,6 @@
       }
       ctx.stroke();
 
-      // 注目観測位置 x_obs の媒質点
       const obsPx = toPxX(state.xObs);
       const obsYVal = calcY(state.xObs, state.t);
       const obsPy = toPxY(obsYVal);
@@ -1059,9 +1063,6 @@
       ctx.restore();
     }
 
-    /* =========================================================================
-       y-t グラフ描画
-       ========================================================================= */
     function drawYtGraph() {
       const rect = ytCanvas.parentElement.getBoundingClientRect();
       const width = rect.width;
@@ -1085,7 +1086,6 @@
       const toPxT = (tVal) => padLeft + ((tVal - tStart) / T_WINDOW) * plotW;
       const toPxY = (yVal) => centerY - (yVal / Y_SCALE) * (plotH / 2);
 
-      // グリッド線
       ctx.save();
       ctx.strokeStyle = '#f1f5f9';
       ctx.lineWidth = 1;
@@ -1105,7 +1105,6 @@
         ctx.stroke();
       }
 
-      // つり合い線
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([5, 4]);
@@ -1130,7 +1129,6 @@
         xAxisColor: '#6b21a8'
       });
 
-      // 目盛り
       ctx.fillStyle = '#475569';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
@@ -1142,7 +1140,6 @@
         ctx.fillText(`${sec}s`, toPxT(sec), padTop + plotH + 17);
       }
 
-      // 振幅 A 破線
       const ampPx = toPxY(state.A);
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
       ctx.setLineDash([3, 3]);
@@ -1152,7 +1149,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 周期 T マーカー（原点 t = 0 〜 t = T を固定基準表示）
       const tPeriodEnd = FIXED_PERIOD_START + state.T;
       const rawP1 = toPxT(FIXED_PERIOD_START);
       const periodLineY = padTop - 22;
@@ -1201,7 +1197,6 @@
         ctx.fillText('t=0（原点）', rawP1 + 4, padTop + plotH - 4);
       }
 
-      // 単振動の軌跡
       const tDrawEnd = Math.min(state.t, tEnd);
       if (tDrawEnd > tStart) {
         ctx.strokeStyle = '#7e22ce';
@@ -1224,7 +1219,6 @@
         ctx.stroke();
       }
 
-      // 現在時刻 t の媒質ドット
       const curPx = toPxT(state.t);
       const curYVal = calcY(state.xObs, state.t);
       const curPy = toPxY(curYVal);
@@ -1265,9 +1259,6 @@
       ctx.restore();
     }
 
-    /* =========================================================================
-       UI数値表示の同期
-       ========================================================================= */
     function updateUI() {
       const f = getFrequency();
       const v = getWaveSpeed();
@@ -1282,8 +1273,8 @@
         `y(${state.xObs.toFixed(1)} m, ${state.t.toFixed(2)} s) = ${fmtSigned(yObs)} m`;
 
       document.getElementById('ampVal').textContent = `${state.A.toFixed(2)} m`;
-      document.getElementById('periodVal').textContent = `T = ${state.T.toFixed(2)} s（f = ${f.toFixed(2)} Hz）`;
-      document.getElementById('lambdaVal').textContent = `λ = ${state.lambda.toFixed(2)} m（v = ${v.toFixed(2)} m/s）`;
+      document.getElementById('periodVal').textContent = `T=${state.T.toFixed(2)}s (f=${f.toFixed(2)}Hz)`;
+      document.getElementById('lambdaVal').textContent = `λ=${state.lambda.toFixed(2)}m (v=${v.toFixed(2)}m/s)`;
       document.getElementById('xObsVal').textContent = `${state.xObs.toFixed(2)} m`;
 
       document.getElementById('yxBadge').textContent =
@@ -1294,9 +1285,6 @@
       playPauseBtn.textContent = state.isPlaying ? '一時停止' : '再生';
     }
 
-    /* =========================================================================
-       イベントリスナー
-       ========================================================================= */
     ampSlider.addEventListener('input', (e) => {
       state.A = parseFloat(e.target.value);
       updateUI();
@@ -1373,9 +1361,6 @@
       state.isDraggingX = false;
     });
 
-    /* =========================================================================
-       アニメーションループ＆初期化
-       ========================================================================= */
     let lastTime = null;
 
     function loop(timestamp) {
@@ -1404,3 +1389,4 @@
   </script>
 </body>
 </html>
+```[cite: 1]
