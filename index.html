@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>高校物理 波動：y-x グラフと y-t グラフの比較教材</title>
   <style>
     /* ==========================================
@@ -33,7 +33,7 @@
 
       --radius-lg: 16px;
       --radius-md: 12px;
-      --radius-sm: 8px;
+      --radius-sm: 10px;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
     }
 
@@ -46,8 +46,9 @@
       font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
       background-color: var(--bg-page);
       color: var(--text-main);
-      line-height: 1.6;
+      line-height: 1.65;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: rgba(37, 99, 235, 0.12);
     }
 
     /* ==========================================
@@ -65,7 +66,7 @@
     .header-inner {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 12px 20px;
+      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -77,7 +78,7 @@
       display: inline-block;
       font-size: 12px;
       font-weight: 700;
-      padding: 2px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: var(--blue-soft);
       color: var(--blue);
@@ -113,7 +114,7 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 6px 12px;
+      padding: 7px 12px;
       font-size: 13px;
     }
 
@@ -124,10 +125,10 @@
     .container {
       max-width: 1320px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 18px;
     }
 
     .card {
@@ -139,7 +140,7 @@
     }
 
     /* ==========================================
-       3. コントロールバー＆スライダー
+       3. コントロールバー＆スライダー（タッチ最適化）
        ========================================== */
     .controls-top {
       display: flex;
@@ -147,14 +148,14 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding-bottom: 14px;
+      padding-bottom: 16px;
       border-bottom: 1px solid var(--border);
     }
 
     .btn-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
     button.btn {
@@ -162,11 +163,13 @@
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-main);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 46px;
+      padding: 10px 16px;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      touch-action: manipulation;
       transition: background-color 0.15s ease, transform 0.08s ease;
     }
 
@@ -175,7 +178,7 @@
     }
 
     button.btn:active {
-      transform: translateY(1px);
+      transform: scale(0.98);
     }
 
     button.btn-primary {
@@ -199,9 +202,9 @@
     }
 
     .sliders-grid {
-      margin-top: 14px;
+      margin-top: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 14px;
     }
 
@@ -209,39 +212,81 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 14px 16px;
     }
 
     .slider-header {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      font-size: 13px;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .slider-val {
       font-size: 13px;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
       background: #ffffff;
       border: 1px solid var(--border);
+      white-space: nowrap;
     }
 
+    /* タブレットで指操作しやすいスライダー */
     input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
       width: 100%;
+      height: 36px;
+      background: transparent;
       cursor: pointer;
-      accent-color: var(--blue);
-      margin: 4px 0;
+      touch-action: pan-x;
+      margin: 2px 0;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+      margin-top: -9px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
     }
 
     .slider-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--text-light);
       display: flex;
       justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
     }
 
     /* ==========================================
@@ -253,7 +298,7 @@
       gap: 18px;
     }
 
-    @media (min-width: 960px) {
+    @media (min-width: 900px) {
       .graphs-grid {
         grid-template-columns: 1fr 1fr;
       }
@@ -288,16 +333,17 @@
     }
 
     .dot-tag {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .graph-readout {
       font-size: 12px;
-      font-weight: 600;
-      padding: 3px 10px;
+      font-weight: 700;
+      padding: 4px 11px;
       border-radius: 999px;
       background: var(--rose-soft);
       color: var(--rose);
@@ -312,12 +358,20 @@
 
     .canvas-wrap {
       width: 100%;
-      height: 320px;
+      height: 340px;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       background: #ffffff;
       overflow: hidden;
       position: relative;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-wrap {
+        height: 300px;
+      }
     }
 
     canvas {
@@ -328,11 +382,11 @@
     }
 
     .graph-caption {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--text-muted);
       background: var(--bg-subtle);
       border-radius: var(--radius-sm);
-      padding: 8px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border);
     }
 
@@ -445,7 +499,7 @@
           <h1 class="site-title">y–x グラフと y–t グラフのリアルタイム比較</h1>
         </div>
         <p class="formula-sub">
-          進行波の式：<span class="mono">y(x, t) = A sin 2π(t/T − x/λ)</span>　｜　横軸「位置 x」と横軸「時間 t」の違いを同時観察
+          進行波の式：<span class="mono">y(x, t) = A sin 2π(t/T − x/λ)</span> ｜ 横軸「位置 x」と横軸「時間 t」の違いを同時観察
         </p>
       </div>
 
@@ -476,7 +530,7 @@
           <button id="stepPeriodBtn" class="btn" type="button">+1周期 (Δt = T)</button>
           <button id="resetBtn" class="btn" type="button">リセット (t = 0)</button>
         </div>
-        <div class="mono" style="font-size: 12px; color: var(--text-muted);">
+        <div class="mono" style="font-size: 13px; color: var(--text-muted);">
           注目位置 x<sub>0</sub> の現在変位：<strong id="syncReadout" style="color: var(--rose);">y(x₀, t) = +0.00 m</strong>
         </div>
       </div>
@@ -529,7 +583,7 @@
           </div>
           <input id="xObsSlider" type="range" min="0" max="10" step="0.1" value="2.0" />
           <div class="slider-sub mono">
-            <span>y-x グラフをクリック／ドラッグ可</span>
+            <span>y-x グラフを指でなぞって変更可</span>
             <span>0.0–10.0 m</span>
           </div>
         </div>
@@ -689,9 +743,7 @@
     function drawAxesFrame(ctx, options) {
       const {
         padLeft,
-        padRight,
         padTop,
-        padBottom,
         plotW,
         plotH,
         centerY,
@@ -755,7 +807,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // 横軸タイトル（グラフ下部中央〜右寄り）＆正の向き表示
+      // 横軸タイトル（グラフ下部右寄り）＆正の向き表示
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = xAxisColor;
@@ -795,7 +847,6 @@
 
       const angle = Math.atan2(y2 - y1, x2 - x1);
 
-      // 先端矢印
       ctx.beginPath();
       ctx.moveTo(x2, y2);
       ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
@@ -866,7 +917,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 縦軸・横軸フレーム（物理量・単位・正負向き・軸の意味を明記）
       drawAxesFrame(ctx, {
         padLeft,
         padRight,
@@ -904,7 +954,7 @@
       ctx.textAlign = 'center';
       ctx.fillText('波の進行 (+x)', padLeft + plotW - 42, dirY - 5);
 
-      // 振幅 A の表示線（左端付近）
+      // 振幅 A の表示線
       const ampPx = toPxY(state.A);
       const ampLineX = padLeft + 18;
       ctx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
@@ -919,20 +969,18 @@
       ctx.textAlign = 'left';
       ctx.fillText(`A=${state.A.toFixed(2)}m`, ampLineX + 6, (centerY + ampPx) / 2 + 4);
 
-      // 波長 λ のマーカー（常に原点 x = 0 を始点とし、x = λ を終点として表示）
+      // 波長 λ のマーカー（原点 x = 0 〜 x = λ）
       const xOrigin = 0;
       const xLambdaEnd = Math.min(state.lambda, X_MAX);
       const pxOrigin = toPxX(xOrigin);
       const pxLambdaEnd = toPxX(xLambdaEnd);
       const lambdaDimY = Math.max(14, padTop - 22);
 
-      // x = 0 〜 x = λ の区間をうっすらハイライト
       if (pxLambdaEnd > pxOrigin) {
         ctx.fillStyle = 'rgba(37, 99, 235, 0.06)';
         ctx.fillRect(pxOrigin, padTop, pxLambdaEnd - pxOrigin, plotH);
       }
 
-      // 原点 (x = 0) と x = λ の垂直ガイド線
       ctx.strokeStyle = 'rgba(37, 99, 235, 0.55)';
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
@@ -945,7 +993,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 原点 x=0 からの両矢印とラベル「λ = ... m」
       if (pxLambdaEnd - pxOrigin > 10) {
         drawArrow(ctx, pxOrigin, lambdaDimY, pxLambdaEnd, lambdaDimY, '#2563eb', 2, true, 6);
         ctx.fillStyle = '#1d4ed8';
@@ -959,7 +1006,6 @@
         );
       }
 
-      // 原点 (x = 0) の目印ラベル
       ctx.fillStyle = '#1e3a8a';
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'left';
@@ -993,28 +1039,26 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 変位矢印（y=0 から現在変位まで）
       if (Math.abs(obsPy - centerY) > 2) {
         drawArrow(ctx, obsPx, centerY, obsPx, obsPy, '#e11d48', 2.4, false, 6);
       }
 
-      // 媒質点ドット
+      // 指でも見やすい大きめのドット
       ctx.fillStyle = '#e11d48';
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.arc(obsPx, obsPy, 7, 0, Math.PI * 2);
+      ctx.arc(obsPx, obsPy, 8, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // x_obs ラベル
       ctx.fillStyle = '#be123c';
       ctx.font = 'bold 11px sans-serif';
       ctx.textAlign = obsPx > padLeft + plotW - 95 ? 'right' : 'left';
       ctx.fillText(
         `x_obs=${state.xObs.toFixed(1)}m (y=${fmtSigned(obsYVal)})`,
-        obsPx + (obsPx > padLeft + plotW - 95 ? -10 : 10),
-        obsPy - 8
+        obsPx + (obsPx > padLeft + plotW - 95 ? -11 : 11),
+        obsPy - 9
       );
 
       ctx.restore();
@@ -1039,17 +1083,14 @@
       const plotH = Math.max(60, height - padTop - padBottom);
       const centerY = padTop + plotH / 2;
 
-      // 時間軸ウィンドウ：t=0〜6s を基本とし、t が 6s を超えたら右へスクロール
-      // ただし周期 T の基準区間 [0, T] は時間経過でスライドせず常に固定基準で表示する
       const tEnd = Math.max(T_WINDOW, state.t);
       const tStart = tEnd - T_WINDOW;
 
-      // 固定された周期区間 [0, T] の座標変換（現在のスクロール窓 tStart〜tEnd 上で位置計算）
       const FIXED_PERIOD_START = 0;
       const toPxT = (tVal) => padLeft + ((tVal - tStart) / T_WINDOW) * plotW;
       const toPxY = (yVal) => centerY - (yVal / Y_SCALE) * (plotH / 2);
 
-      // グリッド線（横軸1sごと、縦軸0.5mごと）
+      // グリッド線
       ctx.save();
       ctx.strokeStyle = '#f1f5f9';
       ctx.lineWidth = 1;
@@ -1079,7 +1120,6 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 縦軸・横軸フレーム（物理量・単位・正負向き・軸の意味を明記）
       drawAxesFrame(ctx, {
         padLeft,
         padRight,
@@ -1119,20 +1159,16 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 周期 T のマーカー（原点 t = 0 を始点とし、t = T を終点として λ と同じ形式で表示）
-      // 時間経過で t=0 が左端へスクロールしても、周期 T の表示・塗りつぶしが消えないよう固定表示する
+      // 周期 T のマーカー（原点 t = 0 〜 t = T を固定基準として表示）
       const tPeriodEnd = FIXED_PERIOD_START + state.T;
       const rawP1 = toPxT(FIXED_PERIOD_START);
-      const rawP2 = toPxT(tPeriodEnd);
       const periodLineY = Math.max(14, padTop - 22);
 
-      // グラフ描画領域 [padLeft, padLeft + plotW] 内にクリップして固定要素を描画
       ctx.save();
       ctx.beginPath();
       ctx.rect(padLeft, 0, plotW, height);
       ctx.clip();
 
-      // 固定された周期Tの始点・終点ピクセル位置（グラフプロット領域内にクランプして完全固定）
       const fixedP1 = Math.max(padLeft, Math.min(padLeft + plotW, rawP1));
       const fixedPeriodWidth = Math.max(
         12,
@@ -1140,11 +1176,9 @@
       );
       const fixedP2 = Math.min(padLeft + plotW, fixedP1 + fixedPeriodWidth);
 
-      // 1. 塗りつぶし部分（1回のみ描画して固定）
       ctx.fillStyle = 'rgba(126, 34, 206, 0.08)';
       ctx.fillRect(fixedP1, padTop, Math.max(0, fixedP2 - fixedP1), plotH);
 
-      // 2. 紫の点線（始点・終点の垂直ガイド線を固定）
       ctx.strokeStyle = 'rgba(126, 34, 206, 0.6)';
       ctx.lineWidth = 1.4;
       ctx.setLineDash([3, 3]);
@@ -1156,10 +1190,8 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // 3. 紫の矢印（固定）
       drawArrow(ctx, fixedP1, periodLineY, fixedP2, periodLineY, '#7e22ce', 2, true, 6);
 
-      // 4. 「T = ... s（固定）」ラベル（固定）
       const fixedLabelX = Math.max(
         padLeft + 54,
         Math.min(padLeft + plotW - 54, (fixedP1 + fixedP2) / 2)
@@ -1173,7 +1205,6 @@
         periodLineY - 4
       );
 
-      // 原点 (t = 0) の目印ラベル（ウィンドウ内にある場合のみ表示）
       if (rawP1 >= padLeft && rawP1 <= padLeft + plotW) {
         ctx.fillStyle = '#581c87';
         ctx.font = 'bold 10px sans-serif';
@@ -1181,7 +1212,7 @@
         ctx.fillText('t=0（原点）', rawP1 + 4, padTop + plotH - 4);
       }
 
-      // 単振動の軌跡（tStart 〜 現在時刻 state.t まで描画）
+      // 単振動の軌跡
       const tDrawEnd = Math.min(state.t, tEnd);
       if (tDrawEnd > tStart) {
         ctx.strokeStyle = '#7e22ce';
@@ -1224,9 +1255,9 @@
 
         ctx.fillStyle = '#e11d48';
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.arc(curPx, curPy, 7, 0, Math.PI * 2);
+        ctx.arc(curPx, curPy, 8, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
@@ -1235,8 +1266,8 @@
         ctx.textAlign = curPx > padLeft + plotW - 95 ? 'right' : 'left';
         ctx.fillText(
           `t=${state.t.toFixed(2)}s (y=${fmtSigned(curYVal)})`,
-          curPx + (curPx > padLeft + plotW - 95 ? -10 : 10),
-          curPy - 8
+          curPx + (curPx > padLeft + plotW - 95 ? -11 : 11),
+          curPy - 9
         );
       }
 
@@ -1273,7 +1304,7 @@
     }
 
     /* =========================================================================
-       イベントリスナー
+       イベントリスナー（Pointer Events でマウス＆タッチ両対応）
        ========================================================================= */
     ampSlider.addEventListener('input', (e) => {
       state.A = parseFloat(e.target.value);
@@ -1300,26 +1331,22 @@
       updateUI();
     });
 
-    // 1ステップ進めボタン（一時停止して Δt = 0.05 s 進める）
     stepBtn.addEventListener('click', () => {
       state.isPlaying = false;
       state.t += 0.05;
       updateUI();
     });
 
-    // +1周期進めるボタン
     stepPeriodBtn.addEventListener('click', () => {
       state.t += state.T;
       updateUI();
     });
 
-    // リセットボタン
     resetBtn.addEventListener('click', () => {
       state.t = 0.0;
       updateUI();
     });
 
-    // y-x グラフ上のクリック／ドラッグで観測位置 x_obs を変更
     function setXObsFromClientX(clientX) {
       const rect = yxCanvas.getBoundingClientRect();
       const padLeft = 56;
@@ -1334,7 +1361,11 @@
 
     yxCanvas.addEventListener('pointerdown', (e) => {
       state.isDraggingX = true;
-      yxCanvas.setPointerCapture(e.pointerId);
+      if (yxCanvas.setPointerCapture) {
+        try {
+          yxCanvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+      }
       setXObsFromClientX(e.clientX);
     });
 
